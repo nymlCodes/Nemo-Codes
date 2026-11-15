@@ -442,7 +442,7 @@ export default function Hero() {
                 className="font-mono text-[10px] text-white/60 tracking-wider px-2.5 py-1 rounded bg-black/60 backdrop-blur-sm border border-white/15"
                 style={{ fontFamily: "'Space Mono', monospace" }}
               >
-                EST. 2024
+                EST. 2026
               </span>
             </div>
           </div>
@@ -484,7 +484,13 @@ export default function Hero() {
         </div>
 
         <div
-          className="text-[10px] xs:text-[11px] sm:text-xs tracking-widest uppercase text-[#82828e]"
+          className="text-[10px] xs:text-[11px] sm:text-xs tracking-widest uppercase text-[#82828e] hidden md:block"
+          style={{ fontFamily: "'Space Mono', monospace" }}
+        >
+          USE NAVIGATION FROM THE LEFT TO EXPLORE
+        </div>
+        <div
+          className="text-[10px] xs:text-[11px] sm:text-xs tracking-widest uppercase text-[#82828e] md:hidden"
           style={{ fontFamily: "'Space Mono', monospace" }}
         >
           NAVIGATE TO EXPLORE
