@@ -9,10 +9,11 @@ import { FaGithub, FaLinkedin } from 'react-icons/fa'
 import { useSplash } from '../HomeClient'
 
 const roles = [
-  'MERN Stack Developer',
-  'Full Stack Web Developer',
-  'React & Next.js Specialist',
-  'UI/UX & Frontend Lover',
+  'NEYAMUL ISLAM',
+  'a MERN Stack Developer',
+  'a Full Stack Developer',
+  'a Next.js Specialist',
+  'a UI/UX Lover',
 ]
 
 // ── Hero Section Entrance & Scroll-Reveal Variants ──
@@ -322,7 +323,7 @@ export default function Hero() {
                   className="font-mono text-[9px] text-white/60 tracking-wider px-2 py-0.5 rounded bg-black/60 backdrop-blur-sm border border-white/10"
                   style={{ fontFamily: "'Space Mono', monospace" }}
                 >
-                  EST. 2024
+                  EST. 2026
                 </span>
               </div>
             </div>
@@ -334,10 +335,10 @@ export default function Hero() {
             className="flex flex-wrap items-center gap-2 xs:gap-2.5 sm:gap-3 pt-1"
           >
             <span
-              className="text-[10px] xs:text-[11px] sm:text-xs font-mono uppercase tracking-[0.14em] text-[#82828e] shrink-0"
+              className="text-[10px] xs:text-[11px] sm:text-xs font-mono  tracking-[0.14em] font-bold text-[#82828e] shrink-0"
               style={{ fontFamily: "'Space Mono', monospace" }}
             >
-              SPECIALIZING IN:
+              I'm
             </span>
 
             {/* Ghost sizer locks container width — capped so it never blows out narrow viewports */}
