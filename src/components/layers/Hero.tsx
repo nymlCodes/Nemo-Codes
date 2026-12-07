@@ -9,11 +9,10 @@ import { FaGithub, FaLinkedin } from 'react-icons/fa'
 import { useSplash } from '../HomeClient'
 
 const roles = [
-  'NEYAMUL ISLAM',
-  'a MERN Stack Developer',
-  'a Full Stack Developer',
-  'a Next.js Specialist',
-  'a UI/UX Lover',
+  'MERN Stack Developer',
+  'Full Stack Developer',
+  'Next.js Developer',
+  'Frontend Developer',
 ]
 
 // ── Hero Section Entrance & Scroll-Reveal Variants ──
@@ -338,7 +337,7 @@ export default function Hero() {
               className="text-[10px] xs:text-[11px] sm:text-xs font-mono  tracking-[0.14em] font-bold text-[#82828e] shrink-0"
               style={{ fontFamily: "'Space Mono', monospace" }}
             >
-              I'm
+              I'm a
             </span>
 
             {/* Ghost sizer locks container width — capped so it never blows out narrow viewports */}

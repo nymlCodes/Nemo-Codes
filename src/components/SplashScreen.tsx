@@ -87,7 +87,7 @@ export default function SplashScreen({ onFinished, onFadeStart }: SplashScreenPr
             fontFamily: "'Space Grotesk', sans-serif",
             color: '#a8a8b4',
             fontWeight: 400,
-            fontSize: '0.95rem',
+            fontSize: '1.95rem',
             letterSpacing: '0.08em',
             textTransform: 'uppercase',
           }}

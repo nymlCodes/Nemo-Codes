@@ -90,7 +90,7 @@ export default function NemoBackground() {
           </span>
 
           {/* Sub-label coordinates */}
-          <div
+          {/* <div
             className="flex items-center gap-4 mt-2 opacity-20 text-[9px] font-mono tracking-[0.3em] text-white uppercase select-none"
             style={{ fontFamily: "'Space Mono', monospace" }}
           >
@@ -99,7 +99,7 @@ export default function NemoBackground() {
             <span>IDENTITY</span>
             <span className="w-1 h-1 rounded-full bg-white opacity-50" />
             <span>2026 //</span>
-          </div>
+          </div> */}
         </div>
       </div>
 
