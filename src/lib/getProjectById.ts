@@ -38,13 +38,23 @@ export default async function getProjectById(id: string): Promise<Project | null
     if (res.ok) {
       const projects: Project[] = await res.json();
       if (Array.isArray(projects)) {
-        const match = projects.find(
-          (p) =>
+        let decodedId = id;
+        try {
+          decodedId = decodeURIComponent(id);
+        } catch {
+          decodedId = id;
+        }
+        const normalizedId = decodedId.trim().toLowerCase();
+
+        const match = projects.find((p) => {
+          const title = (p.title || '').trim().toLowerCase();
+          return (
             p._id === id ||
             p.id === id ||
-            p.title.toLowerCase().replace(/\s+/g, '-') === id.toLowerCase() ||
-            p.title.toLowerCase() === id.toLowerCase()
-        );
+            title.replace(/\s+/g, '-') === normalizedId ||
+            title === normalizedId
+          );
+        });
         if (match) return match;
       }
     }
