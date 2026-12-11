@@ -225,8 +225,7 @@ export default function About() {
 
               {/* Editorial pull-quote */}
               <blockquote className="pl-3 xs:pl-4 sm:pl-5 py-1 border-l-2 border-white/20 italic text-white font-normal text-xs xs:text-sm sm:text-base">
-                &ldquo;When I&apos;m not coding, I&apos;m a big anime fan — you might have
-                noticed my Attack on Titan shirt!&rdquo;
+                &ldquo;When I&apos;m not coding, I&apos;m a big anime fan — I love to watch Anime Series!&rdquo;
               </blockquote>
             </div>
           </div>
