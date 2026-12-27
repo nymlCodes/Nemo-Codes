@@ -6,7 +6,12 @@ import Link from 'next/link'
 import { motion, type Variants } from 'motion/react'
 import { FiArrowUpRight, FiDownload, FiArrowRight } from 'react-icons/fi'
 import { FaGithub, FaLinkedin } from 'react-icons/fa'
+import dynamic from 'next/dynamic'
 import { useSplash } from '../HomeClient'
+
+const HeroTunnelBackground = dynamic(() => import('../hero/HeroTunnelBackground'), {
+  ssr: false,
+})
 
 const roles = [
   'MERN Stack Developer',
@@ -18,146 +23,95 @@ const roles = [
 // ── Hero Section Entrance & Scroll-Reveal Variants ──
 
 const heroSectionVariants: Variants = {
-  hidden: { opacity: 0 },
+  hidden: { opacity: 1 },
   visible: {
     opacity: 1,
-    transition: {
-      staggerChildren: 0.08,
-      delayChildren: 0.05,
-    },
   },
 }
 
 const topBarVariants: Variants = {
-  hidden: { opacity: 0, y: -18 },
+  hidden: { opacity: 1, y: 0 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: {
-      duration: 0.7,
-      ease: [0.22, 1, 0.36, 1],
-    },
   },
 }
 
 const subtitleVariants: Variants = {
-  hidden: { opacity: 0, y: 16 },
+  hidden: { opacity: 1, y: 0 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: {
-      duration: 0.65,
-      ease: [0.22, 1, 0.36, 1],
-      delay: 0.12,
-    },
   },
 }
 
 const headingFirstLineVariants: Variants = {
-  hidden: { opacity: 0, y: 32 },
+  hidden: { opacity: 1, y: 0 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: {
-      duration: 0.75,
-      ease: [0.16, 1, 0.3, 1],
-      delay: 0.18,
-    },
   },
 }
 
 const headingSecondLineVariants: Variants = {
-  hidden: { opacity: 0, y: 32 },
+  hidden: { opacity: 1, y: 0 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: {
-      duration: 0.75,
-      ease: [0.16, 1, 0.3, 1],
-      delay: 0.28,
-    },
   },
 }
 
 const rolePillVariants: Variants = {
-  hidden: { opacity: 0, y: 16, scale: 0.94 },
+  hidden: { opacity: 1, y: 0, scale: 1 },
   visible: {
     opacity: 1,
     y: 0,
     scale: 1,
-    transition: {
-      duration: 0.6,
-      ease: [0.22, 1, 0.36, 1],
-      delay: 0.38,
-    },
   },
 }
 
 const bioVariants: Variants = {
-  hidden: { opacity: 0, y: 20 },
+  hidden: { opacity: 1, y: 0 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: {
-      duration: 0.7,
-      ease: [0.22, 1, 0.36, 1],
-      delay: 0.44,
-    },
   },
 }
 
 const ctaContainerVariants: Variants = {
-  hidden: { opacity: 0 },
+  hidden: { opacity: 1 },
   visible: {
     opacity: 1,
-    transition: {
-      staggerChildren: 0.08,
-      delayChildren: 0.5,
-    },
   },
 }
 
 const ctaItemVariants: Variants = {
-  hidden: { opacity: 0, y: 16, scale: 0.95 },
+  hidden: { opacity: 1, y: 0, scale: 1 },
   visible: {
     opacity: 1,
     y: 0,
     scale: 1,
-    transition: {
-      duration: 0.5,
-      ease: [0.22, 1, 0.36, 1],
-    },
   },
 }
 
 const heroImageVariants: Variants = {
   hidden: {
-    opacity: 0,
-    scale: 0.92,
-    y: 24,
+    opacity: 1,
+    scale: 1,
+    y: 0,
   },
   visible: {
     opacity: 1,
     scale: 1,
     y: 0,
-    transition: {
-      duration: 0.8,
-      ease: [0.16, 1, 0.3, 1],
-      delay: 0.25,
-    },
   },
 }
 
 const bottomBarVariants: Variants = {
-  hidden: { opacity: 0, y: 16 },
+  hidden: { opacity: 1, y: 0 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: {
-      duration: 0.65,
-      ease: [0.22, 1, 0.36, 1],
-      delay: 0.62,
-    },
   },
 }
 
@@ -197,13 +151,17 @@ export default function Hero() {
   }, [displayText, isDeleting, roleIndex])
 
   return (
-    <motion.section
-      id="home"
-      variants={heroSectionVariants}
-      initial="hidden"
-      animate={splashDone ? 'visible' : 'hidden'}
-      className="relative min-h-[92vh] flex flex-col justify-between pt-16 xs:pt-20 sm:pt-24 pb-28 xs:pb-32 md:pb-16 px-4 xs:px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto overflow-x-hidden"
-    >
+    <>
+      {/* 3D Brutalist Infinite Tunnel Background (Hero Only, mounted outside opacity-animated section so it is already visible & moving beneath the fading Splash Screen) */}
+      <HeroTunnelBackground active />
+
+      <motion.section
+        id="home"
+        variants={heroSectionVariants}
+        initial="visible"
+        animate="visible"
+        className="relative min-h-[92vh] flex flex-col justify-between pt-16 xs:pt-20 sm:pt-24 pb-28 xs:pb-32 md:pb-16 px-4 xs:px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto overflow-x-hidden"
+      >
       {/* Subtle Ambient Breathing Background Element (No particles, purely tonal, GPU opacity only) */}
       <motion.div
         aria-hidden="true"
@@ -516,7 +474,8 @@ export default function Hero() {
           }
         }
       `}</style>
-    </motion.section>
+      </motion.section>
+    </>
   )
 }
 

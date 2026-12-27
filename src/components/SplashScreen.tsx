@@ -1,30 +1,100 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
+import type { SplashSceneController } from './hero/SplashTunnelScene'
 
 interface SplashScreenProps {
   onFinished?: () => void
   onFadeStart?: () => void
 }
 
+function isWebGLAvailable(): boolean {
+  try {
+    const testCanvas = document.createElement('canvas')
+    return !!(
+      window.WebGLRenderingContext &&
+      (testCanvas.getContext('webgl2') || testCanvas.getContext('webgl'))
+    )
+  } catch {
+    return false
+  }
+}
+
+/**
+ * SplashScreen — 3D Cinematic Brutalist Introduction
+ *
+ * Opening sequence sharing the exact monochrome obsidian palette, concrete
+ * architecture, and Syne/Outfit typography of NEMO CODES. Displays the NEMO
+ * wordmark exclusively during the intro, transitions smoothly into the Hero
+ * tunnel, and fully disposes all WebGL resources upon completion.
+ */
 export default function SplashScreen({ onFinished, onFadeStart }: SplashScreenProps) {
-  const [phase, setPhase] = useState<'in' | 'hold' | 'out'>('in')
+  const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  const controllerRef = useRef<SplashSceneController | null>(null)
+  const [phase, setPhase] = useState<'in' | 'out'>('in')
+  const [fallback, setFallback] = useState(false)
 
   useEffect(() => {
     document.body.style.overflow = 'hidden'
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-    const holdTimer = setTimeout(() => setPhase('hold'), 700)
+    // Extended slightly while keeping the 3D animation continuously moving
+    // all the way through the cross-fade into the Hero section.
+    const fadeDelay = reducedMotion ? 1100 : 3800
+    const doneDelay = reducedMotion ? 1850 : 4700
+
     const fadeTimer = setTimeout(() => {
       setPhase('out')
+    }, fadeDelay)
+
+    const doneTimer = setTimeout(() => {
       onFadeStart?.()
-    }, 3200)
-    const doneTimer = setTimeout(() => onFinished?.(), 4500)
+      onFinished?.()
+    }, doneDelay)
+
+    let cancelled = false
+    let resizeTimer: ReturnType<typeof setTimeout>
+
+    const handleResize = () => {
+      clearTimeout(resizeTimer)
+      resizeTimer = setTimeout(() => {
+        controllerRef.current?.resize(window.innerWidth, window.innerHeight)
+      }, 150)
+    }
+
+    if (!isWebGLAvailable()) {
+      setFallback(true)
+    } else {
+      import('./hero/SplashTunnelScene')
+        .then(({ createSplashTunnelScene }) => {
+          if (cancelled || !canvasRef.current) return
+          try {
+            const controller = createSplashTunnelScene({
+              canvas: canvasRef.current,
+              reducedMotion,
+              isMobile: window.innerWidth < 768,
+              onContextLost: () => setFallback(true),
+            })
+            controllerRef.current = controller
+            window.addEventListener('resize', handleResize, { passive: true })
+          } catch {
+            setFallback(true)
+          }
+        })
+        .catch(() => {
+          if (!cancelled) setFallback(true)
+        })
+    }
 
     return () => {
+      cancelled = true
       document.body.style.overflow = ''
-      clearTimeout(holdTimer)
       clearTimeout(fadeTimer)
       clearTimeout(doneTimer)
+      clearTimeout(resizeTimer)
+      window.removeEventListener('resize', handleResize)
+      controllerRef.current?.dispose()
+      controllerRef.current = null
     }
   }, [onFinished, onFadeStart])
 
@@ -35,94 +105,77 @@ export default function SplashScreen({ onFinished, onFadeStart }: SplashScreenPr
         position: 'fixed',
         inset: 0,
         zIndex: 9999,
-        background: '#050507',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
+        backgroundColor: '#050507',
         opacity: phase === 'out' ? 0 : 1,
-        transition: 'opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1)',
+        transform: phase === 'out' ? 'scale(1.03)' : 'scale(1)',
+        transition:
+          'opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1)',
         pointerEvents: phase === 'out' ? 'none' : 'auto',
+        overflow: 'hidden',
       }}
     >
-      {/* Content */}
-      <div
-        style={{
-          position: 'relative',
-          textAlign: 'center',
-          opacity: phase === 'in' ? 0 : 1,
-          transform: phase === 'in' ? 'translateY(16px)' : 'translateY(0)',
-          transition: 'opacity 0.6s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1)',
-        }}
-      >
-        <p
-          style={{
-            fontFamily: "'Space Mono', monospace",
-            color: '#82828e',
-            letterSpacing: '0.3em',
-            fontSize: '0.65rem',
-            textTransform: 'uppercase',
-            marginBottom: '18px',
-          }}
-        >
-          STUDIO INDEX // 2026
-        </p>
-
-        <h1
-          style={{
-            fontFamily: "'Syne', 'Outfit', sans-serif",
-            fontSize: 'clamp(2.5rem, 8vw, 6rem)',
-            fontWeight: 800,
-            color: '#ffffff',
-            lineHeight: 0.95,
-            letterSpacing: '-0.04em',
-            marginBottom: '14px',
-          }}
-        >
-          NEYAMUL ISLAM
-        </h1>
-
-        <p
-          style={{
-            fontFamily: "'Space Grotesk', sans-serif",
-            color: '#a8a8b4',
-            fontWeight: 400,
-            fontSize: '1.95rem',
-            letterSpacing: '0.08em',
-            textTransform: 'uppercase',
-          }}
-        >
-          MERN Stack Developer
-        </p>
-
-        {/* Minimal Hairline Progress */}
+      {fallback ? (
+        /* Graceful non-WebGL fallback using exact NEMO CODES typography & palette */
         <div
           style={{
-            width: '80px',
-            height: '1px',
-            background: 'rgba(255, 255, 255, 0.1)',
-            margin: '2rem auto 0',
-            position: 'relative',
-            overflow: 'hidden',
+            position: 'absolute',
+            inset: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            background:
+              'radial-gradient(ellipse 70% 60% at 50% 50%, rgba(28, 28, 36, 0.45) 0%, #050507 78%)',
           }}
         >
-          <div
+          <span
             style={{
-              position: 'absolute',
-              inset: 0,
-              background: '#ffffff',
-              animation: 'splashBar 1.2s ease-in-out infinite',
+              fontFamily: "'Syne', 'Outfit', sans-serif",
+              fontSize: 'clamp(3rem, 11vw, 7.5rem)',
+              fontWeight: 800,
+              letterSpacing: '0.14em',
+              color: '#ffffff',
+              lineHeight: 1,
+              textTransform: 'uppercase',
             }}
-          />
+          >
+            NEMO
+          </span>
+          <span
+            style={{
+              fontFamily: "'Space Mono', monospace",
+              fontSize: '0.65rem',
+              letterSpacing: '0.32em',
+              color: '#82828e',
+              textTransform: 'uppercase',
+              marginTop: '18px',
+            }}
+          >
+            CODES // 2026
+          </span>
         </div>
-      </div>
+      ) : (
+        <canvas
+          ref={canvasRef}
+          style={{
+            display: 'block',
+            width: '100%',
+            height: '100%',
+            pointerEvents: 'none',
+          }}
+        />
+      )}
 
-      <style>{`
-        @keyframes splashBar {
-          0%   { transform: translateX(-100%); }
-          100% { transform: translateX(100%); }
-        }
-      `}</style>
+      {/* Subtle atmospheric edge vignette unifying splash with Hero tunnel */}
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          pointerEvents: 'none',
+          background:
+            'radial-gradient(ellipse 75% 70% at 50% 50%, rgba(5, 5, 7, 0) 0%, rgba(5, 5, 7, 0.42) 66%, rgba(5, 5, 7, 0.88) 100%)',
+        }}
+      />
     </div>
   )
 }
