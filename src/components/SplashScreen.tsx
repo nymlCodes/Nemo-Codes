@@ -38,10 +38,10 @@ export default function SplashScreen({ onFinished, onFadeStart }: SplashScreenPr
     document.body.style.overflow = 'hidden'
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-    // Extended slightly while keeping the 3D animation continuously moving
-    // all the way through the cross-fade into the Hero section.
-    const fadeDelay = reducedMotion ? 1100 : 3800
-    const doneDelay = reducedMotion ? 1850 : 4700
+    // Extended +~1.1s so the dynamic continuous 3D sequence breathes smoothly
+    // all the way through the cross-fade into the already-moving Hero section.
+    const fadeDelay = reducedMotion ? 1100 : 5200
+    const doneDelay = reducedMotion ? 1850 : 6150
 
     const fadeTimer = setTimeout(() => {
       setPhase('out')
@@ -109,7 +109,8 @@ export default function SplashScreen({ onFinished, onFadeStart }: SplashScreenPr
         opacity: phase === 'out' ? 0 : 1,
         transform: phase === 'out' ? 'scale(1.03)' : 'scale(1)',
         transition:
-          'opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1)',
+          'opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1), transform 0.95s cubic-bezier(0.22, 1, 0.36, 1)',
+        willChange: 'opacity, transform',
         pointerEvents: phase === 'out' ? 'none' : 'auto',
         overflow: 'hidden',
       }}

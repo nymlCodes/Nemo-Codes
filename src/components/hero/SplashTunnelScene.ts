@@ -378,8 +378,8 @@ export function createSplashTunnelScene(
   dirLight.position.set(2, 9, 6)
   scene.add(dirLight)
 
-  const focalLight = new THREE.PointLight(TUNNEL_PALETTE.hemiSky, 14, 38, 1.55)
-  focalLight.position.set(0, 0.8, monolithZ + 12)
+  const focalLight = new THREE.PointLight(TUNNEL_PALETTE.hemiSky, reducedMotion ? 14 : 0, 42, 1.5)
+  focalLight.position.set(0, 0.85, monolithZ + 13)
   scene.add(focalLight)
 
   // Re-render wordmark if Syne finishes loading during the opening,
@@ -401,12 +401,14 @@ export function createSplashTunnelScene(
     })
   }
 
-  // Extended, Continuous Camera Choreography Timeline
-  // Never stops or freezes before unmount — glides continuously through the fade.
+  // Extended, Fluid Continuous Camera Choreography Timeline
+  // Dynamic forward momentum with organic breathing wave — never pauses or stops.
   const START_Z = 12
-  const CONTINUOUS_SPEED = 7.4 // steady architectural forward velocity (units / sec)
+  const BASE_SPEED = 10.5
 
-  camera.position.set(0, 0.26, reducedMotion ? -14 : START_Z)
+  let camZ = reducedMotion ? -14 : START_Z
+  let lastNow = performance.now()
+  camera.position.set(0, 0.26, camZ)
   camera.lookAt(0, 0.24, monolithZ)
   renderer.render(scene, camera)
 
@@ -415,31 +417,40 @@ export function createSplashTunnelScene(
 
   const tick = (now: number) => {
     if (disposed) return
+    const dt = Math.min((now - lastNow) / 1000, 0.05)
+    lastNow = now
     const elapsed = (now - startTime) / 1000
 
-    // Act 1 (0.0s – 1.45s): Gradually emerge brutalist architecture from darkness
-    const archReveal = easeOutCubic(elapsed / 1.45)
-    renderer.toneMappingExposure = 0.08 + archReveal * 0.74
-    slitMat.opacity = archReveal * 0.24
+    // Act 1 (0.0s – 1.5s): Richer architectural emergence from obsidian darkness
+    const archReveal = easeOutCubic(elapsed / 1.5)
+    renderer.toneMappingExposure = 0.08 + archReveal * 0.88
+    slitMat.opacity = archReveal * 0.38
 
     // Single smooth NEMO reveal — stays visible & continuously moving until unmount
-    const wmReveal = easeOutCubic((elapsed - 0.45) / 1.5)
-    wmFrontMat.opacity = wmReveal * 0.94
-    wmBackMat.opacity = wmReveal * 0.68
-    apertureMat.opacity = easeOutCubic((elapsed - 0.25) / 1.55) * 0.6
+    const wmReveal = easeOutCubic((elapsed - 0.4) / 1.65)
+    wmFrontMat.opacity = wmReveal * 0.96
+    wmBackMat.opacity = wmReveal * 0.72
+    apertureMat.opacity = easeOutCubic((elapsed - 0.2) / 1.7) * 0.72
+    focalLight.intensity = wmReveal * 22
 
-    // Unbroken continuous forward motion (gentle ease-in, never brakes or freezes)
-    const speedRamp = easeOutCubic(elapsed / 1.2)
-    const camZ = START_Z - elapsed * CONTINUOUS_SPEED * (0.45 + 0.55 * speedRamp)
-    camera.position.set(0, 0.26, camZ)
-    camera.lookAt(0, 0.24, camZ - 32)
+    // Clearly perceptible acceleration/deceleration wave with continuous forward glide
+    const launchRamp = 0.35 + 0.65 * easeOutCubic(elapsed / 1.5)
+    const breathingWave = 1 + Math.sin(elapsed * 1.1) * 0.16
+    camZ -= BASE_SPEED * launchRamp * breathingWave * dt
+
+    // Subtle 3D orbital sway accentuating layered depth between NEMO and its relief
+    const swayX = Math.sin(elapsed * 0.65) * 0.22
+    const lookLift = Math.sin(elapsed * 0.8) * 0.06
+    camera.position.set(swayX, 0.26 + lookLift * 0.6, camZ)
+    camera.lookAt(swayX * 0.15, 0.24 + lookLift, camZ - 34)
 
     // Keep the NEMO wordmark smoothly approaching within the tunnel depth
-    const nemoOffset = Math.max(20, 44 - elapsed * 3.4)
+    const nemoOffset = Math.max(17, 46 - elapsed * 4.2)
     const nemoZ = camZ - nemoOffset
     wmFront.position.z = nemoZ
-    wmBack.position.z = nemoZ - 0.3
-    apertureHalo.position.z = nemoZ - 1.4
+    wmBack.position.z = nemoZ - 0.55
+    apertureHalo.position.z = nemoZ - 1.6
+    focalLight.position.z = nemoZ + 12
 
     renderer.render(scene, camera)
 

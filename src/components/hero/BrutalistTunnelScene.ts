@@ -154,7 +154,7 @@ export function createBrutalistTunnelScene(options: TunnelOptions): TunnelContro
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr))
   renderer.setClearColor(TUNNEL_PALETTE.bg, 1)
   renderer.toneMapping = THREE.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 0.78
+  renderer.toneMappingExposure = 0.92
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.shadowMap.enabled = false
 
@@ -230,23 +230,23 @@ export function createBrutalistTunnelScene(options: TunnelOptions): TunnelContro
 
   const floorMat = new THREE.MeshStandardMaterial({
     color: TUNNEL_PALETTE.floor,
-    roughness: 0.68,
-    metalness: 0.15,
+    roughness: 0.62,
+    metalness: 0.2,
     bumpMap: concreteTex,
-    bumpScale: 0.02,
+    bumpScale: 0.022,
     roughnessMap: concreteTex,
   })
 
   const edgeTrimMat = new THREE.MeshBasicMaterial({
     color: TUNNEL_PALETTE.edgeHighlight,
     transparent: true,
-    opacity: 0.18,
+    opacity: 0.34,
   })
 
   const slitMat = new THREE.MeshBasicMaterial({
     color: TUNNEL_PALETTE.slitBase,
     transparent: true,
-    opacity: 0.26,
+    opacity: 0.42,
   })
 
   // Geometries (reused across instanced meshes)
@@ -328,43 +328,51 @@ export function createBrutalistTunnelScene(options: TunnelOptions): TunnelContro
     map: apertureTex,
     transparent: true,
     depthWrite: false,
-    opacity: 0.28,
+    opacity: 0.4,
     fog: false,
   })
   const apertureHalo = new THREE.Mesh(apertureGeo, apertureMat)
   apertureHalo.position.set(0, 0.35, -TUNNEL_LENGTH * 0.72)
   scene.add(apertureHalo)
 
-  // Restrained Monochrome Lighting Rig
+  // Restrained Monochrome Lighting Rig (carves concrete planes clearly, zero neon)
   const hemiLight = new THREE.HemisphereLight(
     TUNNEL_PALETTE.hemiSky,
     TUNNEL_PALETTE.hemiGround,
-    0.36
+    0.52
   )
   scene.add(hemiLight)
 
-  const dirLight = new THREE.DirectionalLight(TUNNEL_PALETTE.keyLight, 0.58)
-  dirLight.position.set(3, 10, 7)
+  const dirLight = new THREE.DirectionalLight(TUNNEL_PALETTE.keyLight, 0.88)
+  dirLight.position.set(5, 11, 8)
   scene.add(dirLight)
 
-  // Soft rhythmic grazing lights for quiet architectural depth
-  const leadLight = new THREE.PointLight(TUNNEL_PALETTE.hemiSky, 11, 32, 1.65)
+  // Soft rhythmic grazing lights for strong architectural depth
+  const leadLight = new THREE.PointLight(TUNNEL_PALETTE.hemiSky, 19, 36, 1.5)
   leadLight.position.set(0, HALF_H - 1.3, -10)
   scene.add(leadLight)
 
   const midLight = lowSpec
     ? null
-    : new THREE.PointLight(TUNNEL_PALETTE.rimLight, 12, 42, 1.55)
+    : new THREE.PointLight(TUNNEL_PALETTE.rimLight, 22, 46, 1.4)
   if (midLight) {
     midLight.position.set(0, HALF_H - 1.4, -27)
     scene.add(midLight)
   }
 
-  const deepLight = new THREE.PointLight(TUNNEL_PALETTE.hemiSky, 10, 46, 1.45)
+  const deepLight = new THREE.PointLight(TUNNEL_PALETTE.hemiSky, 17, 50, 1.38)
   deepLight.position.set(0, 0.5, -48)
   scene.add(deepLight)
 
   const dummy = new THREE.Object3D()
+
+  // Helper for seamless multi-layer parallax wrapping around camera Z
+  const wrapBayZ = (baseCamZ: number, speedMultiplier: number, i: number, shift = 0): number => {
+    const virtualZ = baseCamZ * speedMultiplier
+    const localIndex = Math.floor(-virtualZ / BAY_SPACING) + i - 1
+    const worldOffset = -localIndex * BAY_SPACING - virtualZ
+    return baseCamZ + worldOffset + shift
+  }
 
   const updateBays = (camZ: number) => {
     const baseOffset = Math.floor(-camZ / BAY_SPACING)
@@ -372,13 +380,16 @@ export function createBrutalistTunnelScene(options: TunnelOptions): TunnelContro
     for (let i = 0; i < BAY_COUNT; i++) {
       const bayIndex = baseOffset + i - 1
       const z = -bayIndex * BAY_SPACING
-      const ribZ = z - BAY_SPACING * 0.5
+      // Clearly perceptible parallax depth separation across architectural layers
+      const ribZ = wrapBayZ(camZ, 0.68, i, -BAY_SPACING * 0.5)
+      const plinthZ = wrapBayZ(camZ, 1.28, i, -BAY_SPACING * 0.5)
+      const slitZ = wrapBayZ(camZ, 0.82, i, 0.78)
 
       const isMajor = Math.abs(bayIndex) % 2 === 0
       const pierScaleX = isMajor ? 1.04 : 0.8
       const lintelScaleY = isMajor ? 1.02 : 0.82
 
-      // Outer monumental concrete piers
+      // Outer monumental concrete piers (primary 1.0x architectural anchor)
       dummy.rotation.set(0, 0, 0)
       dummy.position.set(-HALF_W + 0.15, 0.1, z)
       dummy.scale.set(pierScaleX, 1, 1)
@@ -396,7 +407,7 @@ export function createBrutalistTunnelScene(options: TunnelOptions): TunnelContro
       dummy.updateMatrix()
       lintels.setMatrixAt(i, dummy.matrix)
 
-      // Recessed inner coffer ribs
+      // Recessed inner coffer ribs (0.86x gentle depth parallax)
       dummy.position.set(-HALF_W + 0.45, 0.1, ribZ)
       dummy.scale.set(1, 1, 1)
       dummy.updateMatrix()
@@ -425,28 +436,28 @@ export function createBrutalistTunnelScene(options: TunnelOptions): TunnelContro
       dummy.updateMatrix()
       rightBraces.setMatrixAt(i, dummy.matrix)
 
-      // Floor curbs / plinths guiding perspective cleanly into the distance
+      // Floor curbs / plinths (1.08x foreground grounding parallax)
       dummy.rotation.set(0, 0, 0)
       dummy.scale.set(1, 1, 1)
-      dummy.position.set(-HALF_W + 0.9, -HALF_H + 0.36, ribZ)
+      dummy.position.set(-HALF_W + 0.9, -HALF_H + 0.36, plinthZ)
       dummy.updateMatrix()
       leftPlinths.setMatrixAt(i, dummy.matrix)
 
-      dummy.position.set(HALF_W - 0.9, -HALF_H + 0.36, ribZ)
+      dummy.position.set(HALF_W - 0.9, -HALF_H + 0.36, plinthZ)
       dummy.updateMatrix()
       rightPlinths.setMatrixAt(i, dummy.matrix)
 
       // Ultra-fine inner edge highlight rail along floor curbs
-      dummy.position.set(-HALF_W + 1.52, -HALF_H + 0.69, ribZ)
+      dummy.position.set(-HALF_W + 1.52, -HALF_H + 0.69, plinthZ)
       dummy.updateMatrix()
       leftRails.setMatrixAt(i, dummy.matrix)
 
-      dummy.position.set(HALF_W - 1.52, -HALF_H + 0.69, ribZ)
+      dummy.position.set(HALF_W - 1.52, -HALF_H + 0.69, plinthZ)
       dummy.updateMatrix()
       rightRails.setMatrixAt(i, dummy.matrix)
 
-      // Recessed overhead architectural louver slit
-      dummy.position.set(0, HALF_H - 0.92, z + 0.78)
+      // Recessed overhead architectural louver slit (0.94x subtle drift)
+      dummy.position.set(0, HALF_H - 0.92, slitZ)
       dummy.scale.set(isMajor ? 1 : 0.7, 1, 1)
       dummy.updateMatrix()
       ceilingSlits.setMatrixAt(i, dummy.matrix)
@@ -484,16 +495,21 @@ export function createBrutalistTunnelScene(options: TunnelOptions): TunnelContro
   let lastFrameTime = performance.now()
   let idleFactor = 1
 
-  const IDLE_SPEED = 0.78
+  const IDLE_SPEED = 2.15
+  let elapsed = 0
+  let baseFov = isMobile ? 66 : 52
+  let currentFov = baseFov
+  let scrollBoost = 0
 
-  const renderFrame = (camZ: number, px: number, py: number) => {
-    camera.position.set(px, 0.28 + py, camZ)
-    camera.lookAt(px * 0.28, 0.24 + py * 0.22, camZ - 46)
+  const renderFrame = (camZ: number, px: number, py: number, breathY = 0) => {
+    camera.position.set(px, 0.28 + py + breathY, camZ)
+    // Differential look-target parallax keeps horizon level while clearly revealing pier sides
+    camera.lookAt(px * 0.12, 0.24 + py * 0.1 + breathY * 0.45, camZ - 50)
     updateBays(camZ)
     renderer.render(scene, camera)
   }
 
-  renderFrame(0, 0, 0)
+  renderFrame(0, 0, 0, 0)
 
   const tick = (now: number) => {
     if (disposed) return
@@ -506,22 +522,35 @@ export function createBrutalistTunnelScene(options: TunnelOptions): TunnelContro
 
     const dt = Math.min((now - lastFrameTime) / 1000, 0.05)
     lastFrameTime = now
+    elapsed += dt
 
     // Smoothly ramp idle forward drift when scrolling stops
     const timeSinceScroll = (now - lastScrollTimestamp) / 1000
-    const targetIdleFactor = timeSinceScroll > 0.65 ? 1 : 0
-    idleFactor += (targetIdleFactor - idleFactor) * Math.min(dt * 1.8, 1)
+    const targetIdleFactor = timeSinceScroll > 0.55 ? 1 : 0
+    idleFactor += (targetIdleFactor - idleFactor) * Math.min(dt * 2.2, 1)
 
     targetZ -= IDLE_SPEED * idleFactor * dt
 
-    const zEase = 1 - Math.exp(-3.2 * dt)
+    const zEase = 1 - Math.exp(-4.2 * dt)
     currentZ += (targetZ - currentZ) * zEase
 
-    const pEase = 1 - Math.exp(-2.8 * dt)
+    // Smoothly damp scroll momentum FOV breathing (subtle cinematic rush when scrolling)
+    scrollBoost *= Math.exp(-3.8 * dt)
+    const targetFov = baseFov + Math.min(scrollBoost, 5.5)
+    if (Math.abs(targetFov - currentFov) > 0.02) {
+      currentFov += (targetFov - currentFov) * Math.min(dt * 5.0, 1)
+      camera.fov = currentFov
+      camera.updateProjectionMatrix()
+    }
+
+    const pEase = 1 - Math.exp(-3.4 * dt)
     pointerCurrentX += (pointerTargetX - pointerCurrentX) * pEase
     pointerCurrentY += (pointerTargetY - pointerCurrentY) * pEase
 
-    renderFrame(currentZ, pointerCurrentX, pointerCurrentY)
+    // Gentle vertical architectural breathing drift revealing bevels and floor plinths
+    const breathY = Math.sin(elapsed * 0.6) * 0.18
+
+    renderFrame(currentZ, pointerCurrentX, pointerCurrentY, breathY)
   }
 
   if (!reducedMotion) {
@@ -538,8 +567,9 @@ export function createBrutalistTunnelScene(options: TunnelOptions): TunnelContro
 
     addScrollImpulse(delta: number) {
       if (reducedMotion) return
-      const clamped = Math.max(-180, Math.min(180, delta))
-      targetZ -= clamped * 0.02
+      const clamped = Math.max(-220, Math.min(220, delta))
+      targetZ -= clamped * 0.048
+      scrollBoost = Math.min(scrollBoost + Math.abs(clamped) * 0.022, 6.0)
       lastScrollTimestamp = performance.now()
     },
 
@@ -548,25 +578,28 @@ export function createBrutalistTunnelScene(options: TunnelOptions): TunnelContro
       const deltaY = scrollY - lastScrollY
       lastScrollY = scrollY
       if (Math.abs(deltaY) > 0.5) {
-        targetZ -= deltaY * 0.024
+        targetZ -= deltaY * 0.055
+        scrollBoost = Math.min(scrollBoost + Math.abs(deltaY) * 0.025, 6.0)
         lastScrollTimestamp = performance.now()
       }
     },
 
     setPointer(normalizedX: number, normalizedY: number) {
       if (reducedMotion || isMobile) return
-      pointerTargetX = normalizedX * 0.42
-      pointerTargetY = -normalizedY * 0.2
+      pointerTargetX = normalizedX * 1.35
+      pointerTargetY = -normalizedY * 0.55
     },
 
     resize(nextWidth: number, nextHeight: number) {
       if (disposed || nextWidth <= 0 || nextHeight <= 0) return
       camera.aspect = nextWidth / nextHeight
-      camera.fov = nextWidth < 768 ? 66 : 52
+      baseFov = nextWidth < 768 ? 66 : 52
+      currentFov = baseFov
+      camera.fov = baseFov
       camera.updateProjectionMatrix()
       renderer.setSize(nextWidth, nextHeight, false)
       if (reducedMotion) {
-        renderFrame(currentZ, pointerCurrentX, pointerCurrentY)
+        renderFrame(currentZ, pointerCurrentX, pointerCurrentY, 0)
       }
     },
 
